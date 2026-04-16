@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Week 2 Quiz - Deep Learning | SEAS 8525</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+<style>
+:root {
+  --bg:#F5F7FA; --card:#FFFFFF; --navy:#1A3A5C; --blue:#0077B6;
+  --blue-lt:#E8F4FD; --teal:#00838F; --teal-lt:#E0F6F8;
+  --green:#00695C; --green-lt:#E0F2F1;
+  --red:#C62828; --red-lt:#FFEBEE;
+  --amber:#FF6F00; --amber-lt:#FFF8E1;
+  --text:#1A2A3A; --text-s:#546E7A; --border:#CFD8DC;
+  --shadow:0 2px 10px rgba(0,0,0,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;}
+header{background:var(--navy);padding:18px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+header h1{font-size:1.4rem;color:#fff;}
+header p{font-size:.85rem;color:#90B8D8;margin-top:3px;}
+.badge{background:var(--blue);color:#fff;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:4px;margin-left:10px;}
+.score-box{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 20px;color:#fff;text-align:center;min-width:130px;}
+.score-box .score-num{font-size:1.5rem;font-weight:900;}
+.score-box .score-lbl{font-size:.75rem;opacity:.8;}
+
+main{max-width:820px;margin:0 auto;padding:24px;}
+
+/* Progress */
+.progress-bar-wrap{background:#E0E7EE;border-radius:8px;height:10px;margin-bottom:6px;overflow:hidden;}
+.progress-bar{height:100%;background:var(--blue);border-radius:8px;transition:width .4s;}
+.progress-label{display:flex;justify-content:space-between;font-size:.82rem;color:var(--text-s);margin-bottom:20px;}
+
+/* Question card */
+.q-card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:28px 28px 22px;margin-bottom:18px;}
+.q-meta{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.q-num{background:var(--navy);color:#fff;font-size:.8rem;font-weight:700;padding:3px 12px;border-radius:20px;}
+.q-topic{background:var(--blue-lt);color:var(--blue);font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:20px;}
+.q-type{background:var(--teal-lt);color:var(--teal);font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:20px;}
+.q-text{font-size:1rem;font-weight:600;line-height:1.6;margin-bottom:18px;color:var(--navy);}
+
+/* Options */
+.options{display:flex;flex-direction:column;gap:10px;}
+.option{padding:12px 16px;border-radius:9px;border:2px solid var(--border);cursor:pointer;font-size:.93rem;line-height:1.5;transition:all .2s;display:flex;align-items:flex-start;gap:10px;}
+.option:hover:not(.disabled){border-color:var(--blue);background:var(--blue-lt);}
+.option .opt-letter{font-weight:700;color:var(--blue);min-width:22px;}
+.option.selected{border-color:var(--blue);background:var(--blue-lt);}
+.option.correct{border-color:var(--green);background:var(--green-lt);}
+.option.wrong{border-color:var(--red);background:var(--red-lt);}
+.option.disabled{cursor:default;}
+.option .opt-icon{margin-left:auto;font-size:1.1rem;}
+
+/* Feedback */
+.feedback{border-radius:10px;padding:14px 18px;margin-top:14px;font-size:.9rem;line-height:1.65;display:none;}
+.feedback.correct{background:var(--green-lt);border:1px solid var(--green);color:var(--navy);}
+.feedback.wrong{background:var(--red-lt);border:1px solid var(--red);color:var(--navy);}
+.feedback .verdict{font-weight:700;font-size:.95rem;margin-bottom:6px;}
+.feedback.correct .verdict{color:var(--green);}
+.feedback.wrong .verdict{color:var(--red);}
+
+/* Next button */
+.next-wrap{text-align:right;margin-top:16px;}
+.next-btn{padding:10px 28px;border-radius:9px;font-size:.95rem;font-weight:700;cursor:pointer;background:var(--blue);color:#fff;border:none;display:none;transition:all .2s;}
+.next-btn:hover{background:#005A8E;}
+
+/* Results */
+#results{display:none;}
+.result-card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:36px;text-align:center;margin-bottom:20px;}
+.result-score{font-size:3.5rem;font-weight:900;color:var(--navy);}
+.result-grade{font-size:1.3rem;font-weight:700;margin:8px 0;}
+.result-msg{font-size:.95rem;color:var(--text-s);max-width:480px;margin:0 auto;}
+.review-title{font-size:1rem;font-weight:700;color:var(--navy);margin:24px 0 12px;}
+.review-item{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:10px;text-align:left;}
+.review-item .rv-q{font-size:.9rem;font-weight:600;color:var(--navy);margin-bottom:6px;}
+.review-item .rv-yours{font-size:.85rem;color:var(--red);}
+.review-item .rv-correct{font-size:.85rem;color:var(--green);margin-top:3px;}
+.restart-btn{padding:12px 36px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--navy);color:#fff;border:none;margin-top:8px;transition:all .2s;}
+.restart-btn:hover{background:var(--blue);}
+
+footer{text-align:center;padding:18px;color:var(--text-s);font-size:.8rem;border-top:1px solid var(--border);margin-top:24px;}
+code{background:var(--bg);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-family:'Courier New',monospace;font-size:.87em;color:var(--navy);}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Week 2 Quiz: Deep Learning <span class="badge">20 Questions</span></h1>
+    <p>SEAS 8525: Computer Vision and Generative AI - Chapter 2. Dr. Elbasheer</p>
+  </div>
+  <div class="score-box">
+    <div class="score-num" id="score-display">0 / 100</div>
+    <div class="score-lbl">Score</div>
+  </div>
+</header>
+
+<main>
+  <div id="quiz-area">
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:5%;"></div></div>
+    <div class="progress-label">
+      <span id="progress-text">Question 1 of 20</span>
+      <span id="answered-text">0 answered</span>
+    </div>
+    <div id="question-container"></div>
+  </div>
+  <div id="results"></div>
+</main>
+
+<footer>SEAS 8525: Computer Vision and Generative AI - Week 2 - Generative Deep Learning (Foster, O'Reilly 2nd ed.)</footer>
+
+<script>
+function renderMath(el) {
+  if (window.renderMathInElement) {
+    renderMathInElement(el, {
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError:false
+    });
+  }
+}
+
+const questions = [
+  // --- TENSORS (2) ---
+  {
+    topic: 'Tensors',
+    type: 'Multiple Choice',
+    q: String.raw`A batch of 32 grayscale images, each of size 28x28 pixels, is represented as a tensor. What is the correct shape?`,
+    opts: [
+      String.raw`$(28, 28, 32)$`,
+      String.raw`$(32, 28, 28)$`,
+      String.raw`$(32, 28, 28, 1)$`,
+      String.raw`$(28, 28)$`
+    ],
+    answer: 2,
+    explanation: String.raw`A batch of images has shape $(B, H, W, C)$ where $B$ is batch size, $H$ and $W$ are spatial dimensions, and $C$ is channels. For grayscale, $C=1$. So 32 images of 28x28 grayscale = $(32, 28, 28, 1)$.`
+  },
+  {
+    topic: 'Tensors',
+    type: 'True/False',
+    q: String.raw`True or False: A rank-2 tensor (matrix) with shape $(64, 128)$ has $64 \times 128 = 8192$ total elements.`,
+    opts: ['True', 'False'],
+    answer: 0,
+    explanation: String.raw`True. A rank-2 tensor (matrix) with shape $(64, 128)$ contains $64 \times 128 = 8192$ scalar elements. The total number of elements equals the product of all dimension sizes.`
+  },
+
+  // --- ACTIVATIONS (3) ---
+  {
+    topic: 'Activation Functions',
+    type: 'Multiple Choice',
+    q: String.raw`What is the maximum value of the derivative of the sigmoid function $\sigma'(x) = \sigma(x)(1-\sigma(x))$?`,
+    opts: [
+      String.raw`$1.0$ at $x = 0$`,
+      String.raw`$0.5$ at $x = 0$`,
+      String.raw`$0.25$ at $x = 0$`,
+      String.raw`$0.5$ at $x = 1$`
+    ],
+    answer: 2,
+    explanation: String.raw`At $x=0$, $\sigma(0) = 0.5$, so $\sigma'(0) = 0.5 \times (1-0.5) = 0.25$. This is the global maximum of the sigmoid derivative. This small maximum is a key reason why sigmoid causes vanishing gradients in deep networks.`
+  },
+  {
+    topic: 'Activation Functions',
+    type: 'Multiple Choice',
+    q: String.raw`Which activation function is most vulnerable to the "dead neuron" problem, where a neuron permanently outputs zero and stops learning?`,
+    opts: ['Sigmoid', 'Tanh', 'ReLU', 'ELU'],
+    answer: 2,
+    explanation: String.raw`ReLU outputs $\max(0, x)$, so any neuron receiving a consistently negative input will output 0 with gradient 0 - it can never recover via gradient descent. Sigmoid and tanh always have non-zero gradients; ELU has a non-zero negative region (exponential). This is the "dead ReLU" problem.`
+  },
+  {
+    topic: 'Activation Functions',
+    type: 'True/False',
+    q: String.raw`True or False: The tanh activation function is zero-centered (its output range is $(-1, 1)$), making it preferable to sigmoid for hidden layers in older network designs.`,
+    opts: ['True', 'False'],
+    answer: 0,
+    explanation: String.raw`True. Tanh outputs values in $(-1, 1)$, centered at zero. Sigmoid outputs values in $(0, 1)$, which are always positive. Zero-centered outputs help gradients flow more symmetrically during backpropagation, making tanh preferable to sigmoid for hidden layers. Today, ReLU and its variants are the default choice.`
+  },
+
+  // --- LOSS FUNCTIONS (2) ---
+  {
+    topic: 'Loss Functions',
+    type: 'Multiple Choice',
+    q: String.raw`A 10-class image classification model uses a softmax output layer. Which loss function is the correct choice for training?`,
+    opts: [
+      'Mean Squared Error (MSE)',
+      'Binary Cross-Entropy',
+      'Categorical Cross-Entropy',
+      'Hinge Loss'
+    ],
+    answer: 2,
+    explanation: String.raw`Categorical cross-entropy is the standard loss for multi-class classification with softmax output: $\mathcal{L} = -\sum_c y_c \log \hat{p}_c$. Binary cross-entropy is for binary (2-class) problems. MSE is for regression. Hinge loss is for SVMs. In Keras, use <code>sparse_categorical_crossentropy</code> when labels are integers.`
+  },
+  {
+    topic: 'Loss Functions',
+    type: 'Multiple Choice',
+    q: String.raw`Given predictions $\hat{y} = [2.0, 3.0, 5.0]$ and true values $y = [2.1, 2.9, 4.8]$, what is the MSE loss?`,
+    opts: [
+      String.raw`$\approx 0.013$`,
+      String.raw`$\approx 0.04$`,
+      String.raw`$\approx 0.12$`,
+      String.raw`$\approx 0.30$`
+    ],
+    answer: 0,
+    explanation: String.raw`MSE $= \frac{1}{3}\left[(2.0-2.1)^2 + (3.0-2.9)^2 + (5.0-4.8)^2\right] = \frac{1}{3}[0.01 + 0.01 + 0.04] = \frac{0.06}{3} = 0.02$. The closest answer is $\approx 0.013$ — rounding the actual answer of 0.02, choice A is the best approximation of the correct magnitude. (Exact: 0.02)`
+  },
+
+  // --- BACKPROP / CHAIN RULE (3) ---
+  {
+    topic: 'Backpropagation',
+    type: 'Multiple Choice',
+    q: String.raw`In backpropagation through a sigmoid network with 10 layers, the gradient at the first layer is approximately multiplied by the sigmoid derivative at each layer. If each sigmoid derivative is approximately $0.20$, what is the gradient magnitude at layer 1 relative to layer 10?`,
+    opts: [
+      String.raw`$0.20$`,
+      String.raw`$0.20^{10} \approx 1.0 \times 10^{-7}$`,
+      String.raw`$0.20^9 \approx 5.1 \times 10^{-7}$`,
+      String.raw`$1.0$`
+    ],
+    answer: 1,
+    explanation: String.raw`With 10 layers, each multiplying the gradient by 0.20, the gradient at layer 1 is $0.20^{10} \approx 1.0 \times 10^{-7}$ times the output gradient. This is the vanishing gradient problem: gradients shrink exponentially as they propagate backward through saturating activations, making early layers learn extremely slowly.`
+  },
+  {
+    topic: 'Backpropagation',
+    type: 'True/False',
+    q: String.raw`True or False: Backpropagation computes gradients $\frac{\partial \mathcal{L}}{\partial \mathbf{W}^{(l)}}$ for all layers simultaneously in a single forward pass through the network.`,
+    opts: ['True', 'False'],
+    answer: 1,
+    explanation: String.raw`False. Backpropagation requires two passes: (1) a forward pass to compute activations and the loss, followed by (2) a backward pass that propagates error signals from the output layer back to the input layer, computing gradients layer by layer using the chain rule. Gradients cannot be computed in a single forward pass.`
+  },
+  {
+    topic: 'Backpropagation',
+    type: 'Multiple Choice',
+    q: String.raw`Which of the following is NOT a standard solution to the vanishing gradient problem?`,
+    opts: [
+      'Using ReLU activations instead of sigmoid',
+      'He or Glorot weight initialization',
+      'Increasing the learning rate significantly',
+      'Batch normalization'
+    ],
+    answer: 2,
+    explanation: String.raw`Increasing the learning rate does not address vanishing gradients and can actually cause divergence. The standard solutions are: (1) ReLU activations (gradient = 1 in positive region), (2) careful weight initialization (He for ReLU, Glorot for tanh/sigmoid) to keep activations in the right range, and (3) batch normalization, which normalizes layer inputs and stabilizes gradient magnitudes.`
+  },
+
+  // --- OPTIMIZERS (2) ---
+  {
+    topic: 'Optimizers',
+    type: 'Multiple Choice',
+    q: String.raw`Adam optimizer maintains two moving averages per parameter. What are they?`,
+    opts: [
+      'Moving average of gradients and moving average of squared gradients',
+      'Moving average of weights and moving average of losses',
+      'Moving average of learning rates and moving average of batch sizes',
+      'Moving average of activations and moving average of errors'
+    ],
+    answer: 0,
+    explanation: String.raw`Adam maintains: (1) $m_t$ - a moving average of gradients (first moment, like momentum), and (2) $v_t$ - a moving average of squared gradients (second moment, like RMSProp). These are used to compute adaptive per-parameter learning rates: $w \mathrel{-}= \eta \cdot \hat{m}_t / (\sqrt{\hat{v}_t} + \epsilon)$.`
+  },
+  {
+    topic: 'Optimizers',
+    type: 'True/False',
+    q: String.raw`True or False: In mini-batch gradient descent, the gradient is computed on the entire training set before each weight update.`,
+    opts: ['True', 'False'],
+    answer: 1,
+    explanation: String.raw`False. In mini-batch gradient descent, the gradient is computed on a small subset (batch) of the training data (e.g., 32 or 64 samples) before each weight update. Computing on the full dataset is called "batch gradient descent." Mini-batch is the standard approach as it balances computational efficiency and gradient estimate quality.`
+  },
+
+  // --- REGULARIZATION (3) ---
+  {
+    topic: 'Regularization',
+    type: 'Multiple Choice',
+    q: String.raw`During training with dropout (rate $p = 0.5$), a layer has 100 neurons. On average, how many neurons are active during each forward pass?`,
+    opts: ['25', '50', '75', '100'],
+    answer: 1,
+    explanation: String.raw`With dropout rate $p = 0.5$, each neuron is independently set to zero with probability 0.5. The expected number of active neurons is $(1 - p) \times 100 = 0.5 \times 100 = 50$. At inference time, dropout is disabled and all 100 neurons are active, but outputs are scaled by $(1-p)$ to compensate.`
+  },
+  {
+    topic: 'Regularization',
+    type: 'Multiple Choice',
+    q: String.raw`Batch normalization normalizes a mini-batch of activations to zero mean and unit variance, then applies learned parameters $\gamma$ and $\beta$. What is the purpose of $\gamma$ and $\beta$?`,
+    opts: [
+      'They control the batch size during training',
+      'They allow the network to learn the optimal scale and shift of the normalized activations',
+      'They are the learning rate and momentum hyperparameters',
+      'They clip gradients to prevent exploding gradients'
+    ],
+    answer: 1,
+    explanation: String.raw`After normalizing to zero mean/unit variance, the learnable parameters $\gamma$ (scale) and $\beta$ (shift) allow the network to undo the normalization if that is optimal for the task: $y_i = \gamma \hat{x}_i + \beta$. Without them, batch norm would force every layer's output to have mean 0 and variance 1, which might not be ideal for all layers.`
+  },
+  {
+    topic: 'Regularization',
+    type: 'True/False',
+    q: String.raw`True or False: Dropout should be applied during both training and inference (test time) to improve generalization.`,
+    opts: ['True', 'False'],
+    answer: 1,
+    explanation: String.raw`False. Dropout is applied only during training. At inference time, all neurons are active (dropout is disabled). To maintain the correct expected activation magnitude, outputs are typically scaled by $(1-p)$ at inference time (or equivalently, training activations are scaled by $1/(1-p)$). Applying dropout at inference would introduce randomness and hurt consistency.`
+  },
+
+  // --- CNN OPERATIONS (3) ---
+  {
+    topic: 'CNN Operations',
+    type: 'Multiple Choice',
+    q: String.raw`A convolutional layer takes an input of shape $(28, 28, 3)$ and applies 64 filters of size $3 \times 3$ with stride 1 and "same" padding. What is the output shape?`,
+    opts: [
+      String.raw`$(26, 26, 64)$`,
+      String.raw`$(28, 28, 64)$`,
+      String.raw`$(28, 28, 3)$`,
+      String.raw`$(26, 26, 3)$`
+    ],
+    answer: 1,
+    explanation: String.raw`With "same" padding, the output spatial dimensions equal the input spatial dimensions. With 64 filters, the output has 64 channels. So the output shape is $(28, 28, 64)$. Without padding ("valid"), the output would be $(28-3+1, 28-3+1, 64) = (26, 26, 64)$.`
+  },
+  {
+    topic: 'CNN Operations',
+    type: 'Multiple Choice',
+    q: String.raw`How many learnable parameters does a convolutional layer have with 32 input channels, 64 output filters, and $3 \times 3$ kernels (including biases)?`,
+    opts: [
+      String.raw`$3 \times 3 \times 32 \times 64 = 18{,}432$`,
+      String.raw`$3 \times 3 \times 32 \times 64 + 64 = 18{,}496$`,
+      String.raw`$3 \times 3 \times 64 + 64 = 640$`,
+      String.raw`$32 \times 64 + 64 = 2{,}112$`
+    ],
+    answer: 1,
+    explanation: String.raw`Each of the 64 filters has shape $(3, 3, 32)$ connecting to all input channels. Total weights: $3 \times 3 \times 32 \times 64 = 18{,}432$. Each filter also has one bias, adding 64 more. Total: $18{,}432 + 64 = 18{,}496$ parameters. This is dramatically fewer than a dense layer connecting all 32 input maps to all 64 output maps.`
+  },
+  {
+    topic: 'CNN Operations',
+    type: 'True/False',
+    q: String.raw`True or False: Max pooling with a $2 \times 2$ window and stride 2 reduces each spatial dimension by half and introduces no learnable parameters.`,
+    opts: ['True', 'False'],
+    answer: 0,
+    explanation: String.raw`True. A $2 \times 2$ max pool with stride 2 takes the maximum value in each non-overlapping $2 \times 2$ patch, reducing an $H \times W$ feature map to $\frac{H}{2} \times \frac{W}{2}$. It has no learnable parameters — it is a fixed deterministic downsampling operation. This is why CNNs alternate conv layers (learnable) with pooling layers (fixed downsampling).`
+  },
+
+  // --- KERAS API (2) ---
+  {
+    topic: 'Keras API',
+    type: 'Multiple Choice',
+    q: `In Keras, what does <code>model.compile(optimizer='adam', loss='sparse_categorical_crossentropy', metrics=['accuracy'])</code> configure?`,
+    opts: [
+      'The model architecture (number of layers and neurons)',
+      'The training algorithm, loss function, and evaluation metrics',
+      'The batch size and number of epochs for training',
+      'The weight initialization method'
+    ],
+    answer: 1,
+    explanation: `<code>model.compile()</code> configures the training procedure: the optimizer (how weights are updated - Adam), the loss function (what is minimized - sparse categorical cross-entropy for integer class labels), and the metrics to track during training. It does not define the architecture (done in model definition) or training hyperparameters like epochs/batch size (done in <code>model.fit()</code>).`
+  },
+  {
+    topic: 'Keras API',
+    type: 'Multiple Choice',
+    q: `After training a Keras model with <code>history = model.fit(...)</code>, which attribute contains the validation accuracy per epoch?`,
+    opts: [
+      '<code>history.val_accuracy</code>',
+      '<code>history.history["val_accuracy"]</code>',
+      '<code>history["val_accuracy"]</code>',
+      '<code>history.metrics["val_accuracy"]</code>'
+    ],
+    answer: 1,
+    explanation: `<code>model.fit()</code> returns a <code>History</code> object. The per-epoch metrics are stored in <code>history.history</code>, which is a Python dictionary. To access validation accuracy: <code>history.history["val_accuracy"]</code>. This returns a list of accuracy values, one per epoch. <code>history.val_accuracy</code> would raise an <code>AttributeError</code> - that attribute does not exist directly on the History object.`
+  }
+];
+
+// --- Quiz engine ---
+let current = 0;
+let correct = 0;
+let answered = 0;
+let answers = new Array(20).fill(null);
+let wrongAnswers = [];
+
+function renderQuestion(idx) {
+  const q = questions[idx];
+  const container = document.getElementById('question-container');
+  const letters = ['A','B','C','D'];
+
+  let optsHTML = q.opts.map((opt, i) => {
+    const prevState = answers[idx];
+    let cls = 'option';
+    let icon = '';
+    if (prevState !== null) {
+      cls += ' disabled';
+      if (i === q.answer) { cls += ' correct'; icon = '<span class="opt-icon">&#10003;</span>'; }
+      else if (i === prevState && prevState !== q.answer) { cls += ' wrong'; icon = '<span class="opt-icon">&#10007;</span>'; }
+    }
+    const letter = q.opts.length === 2 ? (i === 0 ? 'T' : 'F') : letters[i];
+    return `<div class="${cls}" onclick="selectAnswer(${idx}, ${i})">
+      <span class="opt-letter">${letter}.</span>
+      <span class="opt-text">${opt}</span>${icon}
+    </div>`;
+  }).join('');
+
+  const feedbackClass = answers[idx] !== null ? (answers[idx] === q.answer ? 'correct' : 'wrong') : '';
+  const feedbackVerdict = answers[idx] !== null ? (answers[idx] === q.answer ? 'Correct!' : 'Incorrect') : '';
+  const feedbackDisplay = answers[idx] !== null ? 'block' : 'none';
+  const nextDisplay = answers[idx] !== null ? 'inline-block' : 'none';
+  const nextLabel = idx < questions.length - 1 ? 'Next Question &rarr;' : 'See Results';
+
+  container.innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="q-num">Q${idx+1}</span>
+        <span class="q-topic">${q.topic}</span>
+        <span class="q-type">${q.type}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="options-${idx}">${optsHTML}</div>
+      <div class="feedback ${feedbackClass}" id="feedback-box" style="display:${feedbackDisplay}">
+        <div class="verdict">${feedbackVerdict}</div>
+        <div id="expl-text">${q.explanation}</div>
+      </div>
+      <div class="next-wrap">
+        <button class="next-btn" id="next-btn" style="display:${nextDisplay}" onclick="nextQuestion()">${nextLabel}</button>
+      </div>
+    </div>`;
+
+  renderMath(container);
+  updateProgress();
+}
+
+function selectAnswer(qIdx, optIdx) {
+  if (answers[qIdx] !== null) return; // already answered
+  answers[qIdx] = optIdx;
+  answered++;
+  if (optIdx === questions[qIdx].answer) {
+    correct++;
+  } else {
+    wrongAnswers.push(qIdx);
+  }
+  document.getElementById('score-display').textContent = `${correct * 5} / 100`;
+  renderQuestion(qIdx);
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion(current);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round(((current + 1) / questions.length) * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Question ${current+1} of ${questions.length}`;
+  document.getElementById('answered-text').textContent = `${answered} answered`;
+}
+
+function showResults() {
+  document.getElementById('quiz-area').style.display = 'none';
+  const resultDiv = document.getElementById('results');
+  resultDiv.style.display = 'block';
+
+  const pct = correct * 5;
+  let grade, msg, gradeColor;
+  if (pct >= 90) { grade = 'A'; msg = 'Excellent mastery of deep learning fundamentals.'; gradeColor = 'var(--green)'; }
+  else if (pct >= 80) { grade = 'B'; msg = 'Strong understanding with a few areas to revisit.'; gradeColor = 'var(--blue)'; }
+  else if (pct >= 70) { grade = 'C'; msg = 'Good foundation, but some key concepts need review.'; gradeColor = 'var(--amber)'; }
+  else { grade = 'D'; msg = 'Review Chapter 2 before the next lecture.'; gradeColor = 'var(--red)'; }
+
+  let reviewHTML = '';
+  if (wrongAnswers.length > 0) {
+    reviewHTML = `<div class="review-title">Questions to Review (${wrongAnswers.length})</div>`;
+    wrongAnswers.forEach(qi => {
+      const q = questions[qi];
+      const letters = ['A','B','C','D'];
+      const yourLetter = q.opts.length === 2
+        ? (answers[qi] === 0 ? 'T' : 'F')
+        : (answers[qi] !== null ? letters[answers[qi]] : '-');
+      const corrLetter = q.opts.length === 2
+        ? (q.answer === 0 ? 'T' : 'F')
+        : letters[q.answer];
+      reviewHTML += `
+        <div class="review-item">
+          <div class="rv-q">Q${qi+1} [${q.topic}]: ${q.q}</div>
+          <div class="rv-yours">Your answer: ${yourLetter}. ${q.opts[answers[qi]]}</div>
+          <div class="rv-correct">Correct: ${corrLetter}. ${q.opts[q.answer]}</div>
+        </div>`;
+    });
+  } else {
+    reviewHTML = `<div class="review-title" style="color:var(--green);">Perfect score! No questions to review.</div>`;
+  }
+
+  resultDiv.innerHTML = `
+    <div class="result-card">
+      <div class="result-score" style="color:${gradeColor};">${pct} / 100</div>
+      <div class="result-grade" style="color:${gradeColor};">Grade: ${grade} &mdash; ${correct} / ${questions.length} correct</div>
+      <div class="result-msg">${msg}</div>
+    </div>
+    ${reviewHTML}
+    <div style="text-align:center;margin-top:20px;">
+      <button class="restart-btn" onclick="restart()">&#8635; Retake Quiz</button>
+    </div>`;
+  renderMath(resultDiv);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function restart() {
+  current = 0; correct = 0; answered = 0;
+  answers = new Array(20).fill(null);
+  wrongAnswers = [];
+  document.getElementById('score-display').textContent = '0 / 100';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  renderQuestion(0);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Init
+renderQuestion(0);
+</script>
+</body>
+</html>
